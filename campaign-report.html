@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Concierge Campaign Report — Jul 2026 (combined)</title>
+<style>
+  :root{
+    --ink:#1a1523; --muted:#6b6577; --line:#e7e3ee; --bg:#faf9fc; --card:#fff;
+    --brand:#7c3aed; --brand-soft:#f3ecff; --good:#0f9d58; --good-soft:#e6f6ed;
+    --warn:#e8890c; --bad:#d64545; --p1:#9a93a8;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased}
+  .wrap{max-width:940px;margin:0 auto;padding:40px 24px 80px}
+  header{border-bottom:2px solid var(--brand);padding-bottom:20px;margin-bottom:8px}
+  .eyebrow{color:var(--brand);font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:12px}
+  h1{font-size:30px;margin:6px 0 4px;letter-spacing:-.02em}
+  h3{font-size:15px}
+  .sub{color:var(--muted);font-size:14px;margin:0}
+  .sec-desc{color:var(--muted);font-size:13.5px;margin:6px 0 18px}
+
+  /* ── collapsible top-level sections ── */
+  details.sec{border:1px solid var(--line);border-radius:14px;background:var(--card);margin:16px 0;overflow:hidden}
+  details.sec>summary{list-style:none;cursor:pointer;padding:20px 22px;display:flex;align-items:center;gap:12px;
+    font-size:20px;font-weight:700;letter-spacing:-.01em;background:linear-gradient(180deg,#fff,#fbfaff)}
+  details.sec>summary::-webkit-details-marker{display:none}
+  details.sec>summary .n{display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:30px;
+    padding:0 8px;border-radius:8px;background:var(--brand-soft);color:var(--brand);font-size:15px;font-weight:800}
+  details.sec>summary .cap{color:var(--muted);font-weight:400;font-size:13px;margin-left:auto}
+  details.sec>summary .caret{color:var(--brand);transition:transform .15s;font-size:14px}
+  details.sec[open]>summary .caret{transform:rotate(90deg)}
+  .sec-body{padding:4px 22px 24px}
+
+  .grid{display:grid;gap:14px}
+  .g4{grid-template-columns:repeat(4,1fr)}
+  .g3{grid-template-columns:repeat(3,1fr)}
+  .g2{grid-template-columns:repeat(2,1fr)}
+  @media(max-width:720px){.g4,.g3,.g2{grid-template-columns:repeat(2,1fr)}
+    details.sec>summary{font-size:17px}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px}
+  .card.soft{background:var(--bg)}
+  .kpi .v{font-size:30px;font-weight:750;letter-spacing:-.02em;line-height:1.1}
+  .kpi .l{color:var(--muted);font-size:12.5px;margin-top:4px}
+  .kpi .foot{font-size:11.5px;color:var(--muted);margin-top:6px}
+  .accent{color:var(--brand)}
+  .v.good{color:var(--good)} .v.warn{color:var(--warn)} .v.bad{color:var(--bad)}
+  table{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}
+  th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:700}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+  .code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;background:var(--brand-soft);
+    color:var(--brand);padding:1px 7px;border-radius:5px;font-weight:600}
+  .split{display:flex;gap:8px;height:34px;border-radius:8px;overflow:hidden;margin:16px 0 4px}
+  .split div{display:flex;align-items:center;justify-content:center;color:#fff;font-size:12.5px;font-weight:700}
+
+  /* ── bars ── */
+  .barrow{display:grid;grid-template-columns:150px 1fr 128px;align-items:center;gap:12px;margin:9px 0}
+  .barrow .rl{font-size:13.5px;font-weight:600}
+  .barrow .rl small{display:block;color:var(--muted);font-weight:400;font-size:11.5px}
+  .bar{background:var(--brand-soft);border-radius:6px;height:24px;position:relative;overflow:hidden;min-width:40px}
+  .bar>span{position:absolute;left:0;top:0;bottom:0;border-radius:6px;background:var(--brand)}
+  .bar>span.g{background:var(--good)} .bar>span.p1{background:var(--p1)} .bar>span.w{background:var(--warn)}
+  .barlabel{font-variant-numeric:tabular-nums;font-size:13.5px;text-align:right}
+  .barlabel small{color:var(--muted)}
+  .barlabel b{font-size:15px}
+
+  /* ── funnel ── */
+  .funnel-row{display:grid;grid-template-columns:170px 1fr 150px;align-items:center;gap:12px;margin:8px 0}
+  .funnel-row .name{font-size:13.5px;font-weight:600}
+  .funnel-row .name small{display:block;color:var(--muted);font-weight:400;font-size:11.5px}
+  .fbar-wrap{background:#f1eefb;border-radius:7px;overflow:hidden;height:32px}
+  .fbar{height:32px;border-radius:7px;background:linear-gradient(90deg,var(--brand),#a06bf0);display:flex;align-items:center;padding-left:12px;color:#fff;font-weight:700;font-size:13px;font-variant-numeric:tabular-nums}
+  .fmeta{font-variant-numeric:tabular-nums;font-size:13px;text-align:right;color:var(--muted)}
+  .fmeta b{color:var(--ink)}
+
+  .callout{border-left:4px solid var(--warn);background:#fff8ef;border-radius:0 10px 10px 0;padding:14px 16px;margin:16px 0;font-size:13.5px}
+  .callout.bad{border-color:var(--bad);background:#fef0f0}
+  .callout.info{border-color:var(--brand);background:var(--brand-soft)}
+  .callout.good{border-color:var(--good);background:var(--good-soft)}
+  .callout b{display:block;margin-bottom:3px}
+  .pill{display:inline-block;font-size:11px;font-weight:700;padding:2px 9px;border-radius:20px;text-transform:uppercase;letter-spacing:.04em}
+  .pill.good{background:var(--good-soft);color:var(--good)} .pill.warn{background:#fdf0dc;color:var(--warn)}
+  .pill.bad{background:#fbe4e4;color:var(--bad)} .pill.info{background:var(--brand-soft);color:var(--brand)}
+  .win{font-size:10px;font-weight:800;padding:2px 8px;border-radius:20px;background:var(--good-soft);color:var(--good);text-transform:uppercase;letter-spacing:.04em;margin-left:8px}
+  .note{font-size:12px;color:var(--muted);margin-top:10px}
+  .up{color:var(--good);font-weight:700}
+  footer{margin-top:60px;padding-top:18px;border-top:1px solid var(--line);color:var(--muted);font-size:12px}
+
+  /* nested expandable */
+  details.drill{border:1px solid var(--line);border-radius:10px;margin:14px 0 4px;background:var(--bg)}
+  details.drill>summary{list-style:none;cursor:pointer;padding:12px 15px;display:flex;align-items:center;gap:10px;font-size:13.5px;font-weight:600}
+  details.drill>summary::-webkit-details-marker{display:none}
+  details.drill>summary .caret{color:var(--brand);transition:transform .15s;font-size:13px}
+  details.drill[open]>summary .caret{transform:rotate(90deg)}
+  details.drill>summary .cap{color:var(--muted);font-weight:400;margin-left:auto;font-size:12px}
+  .drill-body{padding:2px 15px 16px}
+  @media(prefers-reduced-motion:reduce){.caret{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="eyebrow">WhatsApp Concierge · Combined Campaign Report</div>
+  <h1>Paris &amp; Rome Concierge — July 2026 sends</h1>
+  <p class="sub">Two sends on the Get-Dates template: <b>Phase 1 — 8 July</b> and <b>Phase 2 — 11 July</b>. Combined numbers lead each section; open the drop-downs for the phase-by-phase split. <span style="color:var(--muted)">Sections collapse — click any header.</span></p>
+</header>
+
+<!-- ═══════════════ 1 · DELIVERY ═══════════════ -->
+<details class="sec" open>
+  <summary><span class="n">1</span> Delivery <span class="cap">8,503 attempted · 4,988 sent</span> <span class="caret">▸</span></summary>
+  <div class="sec-body">
+  <p class="sec-desc">How many contacts we attempted across both phases, how many were accepted by WhatsApp, and how many failed.</p>
+
+  <div class="grid g3">
+    <div class="card kpi"><div class="v">8,503</div><div class="l">Total attempted</div><div class="foot">unique phones, both phases</div></div>
+    <div class="card kpi"><div class="v accent">4,988</div><div class="l">Successfully sent</div><div class="foot">58.7% of attempted</div></div>
+    <div class="card kpi"><div class="v bad">3,512</div><div class="l">Failed</div><div class="foot">41.3% failure rate</div></div>
+  </div>
+
+  <div class="split">
+    <div style="flex:4988;background:var(--brand)">Sent 4,988</div>
+    <div style="flex:3512;background:var(--bad)">Failed 3,512</div>
+  </div>
+
+  <details class="drill">
+    <summary><span class="caret">▸</span> Why failures were higher in Phase 2, and the phase-by-phase split <span class="cap">reasons + P1 vs P2</span></summary>
+    <div class="drill-body">
+
+      <div class="callout bad">
+        <b>Phase 2 re-targeted contacts that already failed in Phase 1.</b>
+        Retrying the throttled + invalid pool recovered only <b>~1.4%</b> — effectively a dead pool, so we won't retry these numbers again. That retry pool is why Phase 2's failure rate (51.3%) sits above Phase 1's (32.2%). The one worthwhile exception: 493 Phase-1 failures were a QStash worker bug rather than a real rejection — retrying those recovered ~50%, and the bug is now fixed.
+      </div>
+
+      <h3 style="margin:18px 0 2px">Phase vs phase</h3>
+      <table>
+        <thead><tr><th>Metric</th><th class="num">Phase 1 · 8 Jul</th><th class="num">Phase 2 · 11 Jul</th></tr></thead>
+        <tbody>
+          <tr><td>Attempted</td><td class="num">4,435</td><td class="num">4,068</td></tr>
+          <tr><td>Successfully sent</td><td class="num">3,006 <small>(67.8%)</small></td><td class="num">1,982 <small>(48.7%)</small></td></tr>
+          <tr><td>Failed</td><td class="num">1,426 <small>(32.2%)</small></td><td class="num">2,086 <small>(51.3%)</small></td></tr>
+        </tbody>
+      </table>
+
+      <h3 style="margin:22px 0 2px">Failure reasons (combined)</h3>
+      <table>
+        <thead><tr><th class="num">Count</th><th>Code</th><th>What it means</th></tr></thead>
+        <tbody>
+          <tr><td class="num"><b>2,101</b></td><td><span class="code">131049</span></td><td>Meta ecosystem / frequency cap — suppressed before reaching the user. Retry recovers ~1.7%.</td></tr>
+          <tr><td class="num"><b>893</b></td><td><span class="code">131026</span></td><td>Number not on WhatsApp / invalid. Permanent — 0% recovery on retry.</td></tr>
+          <tr><td class="num"><b>493</b></td><td><span class="code">no code</span></td><td>QStash worker bug (Phase 1 only). Fixed &amp; deployed; retry recovered ~50%.</td></tr>
+          <tr><td class="num"><b>25</b></td><td><span class="code">130472</span></td><td>Meta A/B holdout. Negligible.</td></tr>
+        </tbody>
+      </table>
+
+      <div class="callout info">
+        <b>Failures skew heavily US.</b> +1 numbers hit Meta's caps far harder — an 88.6% failure rate in Phase 2, ~75% of all failures. Strip US out and Phase 2's failure rate drops from 51% to ~22%, in line with Phase 1's non-US baseline.
+      </div>
+
+    </div>
+  </details>
+  </div>
+</details>
+
+<!-- ═══════════════ 2 · ENGAGEMENT ═══════════════ -->
+<details class="sec" open>
+  <summary><span class="n">2</span> Engagement <span class="cap">44% read · 18.5% reply (latest)</span> <span class="caret">▸</span></summary>
+  <div class="sec-body">
+  <p class="sec-desc">Of the messages we got out, how many were read and how many replied.</p>
+
+  <div class="grid g3">
+    <div class="card kpi"><div class="v">4,988</div><div class="l">Successfully sent</div><div class="foot">both phases</div></div>
+    <div class="card kpi"><div class="v accent">44%</div><div class="l">Read — average</div><div class="foot">2,195 of 4,988</div></div>
+    <div class="card kpi"><div class="v good">18.5%</div><div class="l">Reply rate — latest campaign</div><div class="foot">366 of 1,982</div></div>
+  </div>
+
+  <details class="drill">
+    <summary><span class="caret">▸</span> Read rate — phase by phase <span class="cap">P1 vs P2</span></summary>
+    <div class="drill-body">
+      <div class="barrow" style="margin-top:8px">
+        <div class="rl">Phase 1 · 8 Jul<small>702 of 3,006 sent — floor</small></div>
+        <div class="bar"><span class="p1" style="width:31.1%"></span></div>
+        <div class="barlabel"><b>23.4%</b></div>
+      </div>
+      <div class="barrow">
+        <div class="rl">Phase 2 · 11 Jul<small>1,493 of 1,982 sent</small></div>
+        <div class="bar"><span class="g" style="width:100%"></span></div>
+        <div class="barlabel"><b>75.3%</b></div>
+      </div>
+      <div class="note">Phase 1's read rate is a floor — we only started capturing the read event midway through the send, so most early reads went unrecorded. Phase 2 captured reads for the full send and is the reliable figure.</div>
+    </div>
+  </details>
+
+  <h3 style="margin:28px 0 2px">Reply rate — phase by phase</h3>
+  <p class="note" style="margin:0 0 14px">Phase 2 replied at nearly double Phase 1 after the tip-and-recs restructure.</p>
+  <div class="card soft">
+    <div class="barrow">
+      <div class="rl">Phase 1 · 8 Jul<small>311 of 3,006 sent</small></div>
+      <div class="bar"><span class="p1" style="width:55.7%"></span></div>
+      <div class="barlabel"><b>10.3%</b></div>
+    </div>
+    <div class="barrow">
+      <div class="rl">Phase 2 · 11 Jul<small>366 of 1,982 sent</small></div>
+      <div class="bar"><span class="g" style="width:100%"></span></div>
+      <div class="barlabel"><b>18.5%</b> <span class="pill good" style="margin-left:6px">+8.2pp</span></div>
+    </div>
+  </div>
+  </div>
+</details>
+
+<!-- ═══════════════ 3 · EXPERIMENTS ═══════════════ -->
+<details class="sec" open>
+  <summary><span class="n">3</span> Experiments <span class="cap">which split won on reply rate</span> <span class="caret">▸</span></summary>
+  <div class="sec-body">
+  <p class="sec-desc">Each phase ran one A/B split. Rates use each arm's own sent count as the base.</p>
+
+  <h3 style="margin:6px 0 2px">Phase 2 — booking recency</h3>
+  <p class="note" style="margin:0 0 12px">Same Get-Dates message, split by how recently the guest had booked.</p>
+  <div class="card soft" style="margin-bottom:8px">
+    <div class="barrow">
+      <div class="rl">Within 24 hrs<small>messaged &lt;24h after booking</small></div>
+      <div class="bar"><span class="g" style="width:100%"></span></div>
+      <div class="barlabel"><b>20.8%</b> <span class="win">best</span></div>
+    </div>
+    <div class="barrow">
+      <div class="rl">Get-dates bucket<small>standard send</small></div>
+      <div class="bar"><span style="width:87%"></span></div>
+      <div class="barlabel"><b>18.1%</b></div>
+    </div>
+  </div>
+  <div class="callout good">
+    <b>Within-24h is the winner.</b> +2.7pp on reply rate, and a lower failure rate too (37% vs 53%) since recent bookers are a fresher, less-US-heavy list. Its bigger payoff is deliverability — worth prioritising messaging guests within a day of booking.
+  </div>
+
+  <h3 style="margin:26px 0 2px">Phase 1 — opener test</h3>
+  <p class="note" style="margin:0 0 12px">Three opener types ran side by side. Get-Dates won and became the sole template for Phase 2.</p>
+  <div class="card soft">
+    <div class="barrow">
+      <div class="rl">Get-Dates<small>asks trip dates first</small></div>
+      <div class="bar"><span class="g" style="width:100%"></span></div>
+      <div class="barlabel"><b>14.5%</b> <span class="win">best</span></div>
+    </div>
+    <div class="barrow">
+      <div class="rl">Within-24h<small>suren's hypothesis with varun suggested opener</small></div>
+      <div class="bar"><span style="width:77%"></span></div>
+      <div class="barlabel"><b>11.2%</b></div>
+    </div>
+    <div class="barrow">
+      <div class="rl">Value-Led<small>varun suggested opener</small></div>
+      <div class="bar"><span class="w" style="width:44%"></span></div>
+      <div class="barlabel"><b>6.4%</b></div>
+    </div>
+  </div>
+  </div>
+</details>
+
+<!-- ═══════════════ 4 · FUNNEL ═══════════════ -->
+<details class="sec" open>
+  <summary><span class="n">4</span> Conversation funnel <span class="cap">677 repliers → 343 links served</span> <span class="caret">▸</span></summary>
+  <div class="sec-body">
+  <p class="sec-desc">How far the 677 repliers (both phases) progressed through the conversation.</p>
+
+  <div class="funnel-row"><div class="name">Replied<small>entered the funnel</small></div>
+    <div class="fbar-wrap"><div class="fbar" style="width:100%">100%</div></div><div class="fmeta"><b>677</b></div></div>
+  <div class="funnel-row"><div class="name">Dates captured<small>trip timing given / asked</small></div>
+    <div class="fbar-wrap"><div class="fbar" style="width:75.5%">75.5%</div></div><div class="fmeta"><b>511</b></div></div>
+  <div class="funnel-row"><div class="name">Trip plan captured<small>other cities given / asked</small></div>
+    <div class="fbar-wrap"><div class="fbar" style="width:72.2%">72.2%</div></div><div class="fmeta"><b>489</b></div></div>
+  <div class="funnel-row"><div class="name">Link served<small>Headout recs + booking links</small></div>
+    <div class="fbar-wrap"><div class="fbar" style="width:50.7%">50.7%</div></div><div class="fmeta"><b>343</b></div></div>
+
+  <details class="drill">
+    <summary><span class="caret">▸</span> Phase-by-phase breakdown <span class="cap">P1 vs P2</span></summary>
+    <div class="drill-body">
+      <table>
+        <thead><tr><th>Stage</th><th class="num">Phase 1</th><th class="num">Phase 2</th><th class="num">Δ</th></tr></thead>
+        <tbody>
+          <tr><td>Replied</td><td class="num">311 · 100%</td><td class="num">366 · 100%</td><td class="num">—</td></tr>
+          <tr><td>Dates captured</td><td class="num">215 · 69%</td><td class="num">296 · 80.9%</td><td class="num up">+11.9pp</td></tr>
+          <tr><td>Trip plan captured</td><td class="num">206 · 66%</td><td class="num">283 · 77.3%</td><td class="num up">+11.3pp</td></tr>
+          <tr><td>Link served</td><td class="num">113 · 36%</td><td class="num">230 · 62.8%</td><td class="num up">+26.8pp</td></tr>
+        </tbody>
+      </table>
+      <div class="note">Phase 2 lifted every stage. The biggest jump — link served, +26.8pp — is because the local tip and the booking link now arrive together in one serve turn instead of needing extra back-and-forth.</div>
+    </div>
+  </details>
+  </div>
+</details>
+
+<!-- ═══════════════ 5 · CONVERSATION DEPTH ═══════════════ -->
+<details class="sec" open>
+  <summary><span class="n">5</span> Conversation depth <span class="cap">% of repliers reaching ≥ N turns</span> <span class="caret">▸</span></summary>
+  <div class="sec-body">
+  <p class="sec-desc">How deep conversations went — combined across both phases (n = 677 repliers).</p>
+
+  <div class="barrow"><div class="rl">≥ 2 turns</div><div class="bar"><span class="g" style="width:69.1%"></span></div><div class="barlabel"><b>69.1%</b> <small>· 468</small></div></div>
+  <div class="barrow"><div class="rl">≥ 3 turns</div><div class="bar"><span style="width:42.4%"></span></div><div class="barlabel"><b>42.4%</b> <small>· 287</small></div></div>
+  <div class="barrow"><div class="rl">≥ 4 turns</div><div class="bar"><span style="width:27.3%"></span></div><div class="barlabel"><b>27.3%</b> <small>· 185</small></div></div>
+  <div class="barrow"><div class="rl">≥ 5 turns</div><div class="bar"><span class="w" style="width:16.7%"></span></div><div class="barlabel"><b>16.7%</b> <small>· 113</small></div></div>
+  <div class="barrow"><div class="rl">≥ 6 turns</div><div class="bar"><span class="w" style="width:12.3%"></span></div><div class="barlabel"><b>12.3%</b> <small>· 83</small></div></div>
+
+  <details class="drill">
+    <summary><span class="caret">▸</span> Phase-by-phase breakdown <span class="cap">P1 vs P2</span></summary>
+    <div class="drill-body">
+      <table>
+        <thead><tr><th>Threshold</th><th class="num">Phase 1 · p50 = 3</th><th class="num">Phase 2 · p50 = 2</th></tr></thead>
+        <tbody>
+          <tr><td>≥ 2 turns</td><td class="num">74%</td><td class="num">65%</td></tr>
+          <tr><td>≥ 3 turns</td><td class="num">50%</td><td class="num">36%</td></tr>
+          <tr><td>≥ 4 turns</td><td class="num">30%</td><td class="num">25%</td></tr>
+          <tr><td>≥ 5 turns</td><td class="num">20%</td><td class="num">14%</td></tr>
+          <tr><td>≥ 6 turns</td><td class="num">15%</td><td class="num">10%</td></tr>
+        </tbody>
+      </table>
+      <div class="note">Phase 2 conversations are shorter by design — the tip and link now land in one turn, so guests reach the payoff with less back-and-forth.</div>
+    </div>
+  </details>
+  </div>
+</details>
+
+<!-- ═══════════════ 6 · BOT QUALITY ═══════════════ -->
+<details class="sec" open>
+  <summary><span class="n">6</span> Bot quality <span class="cap">78.5% → 7.7% failure rate</span> <span class="caret">▸</span></summary>
+  <div class="sec-body">
+  <p class="sec-desc">Share of conversations with at least one confirmed defect (LLM judge, re-audited). The rate has fallen ~10× since we started.</p>
+
+  <div class="barrow"><div class="rl">Starting point<small>581 of 740 convos · 789 tags</small></div>
+    <div class="bar"><span class="w" style="width:100%"></span></div><div class="barlabel"><b>78.5%</b></div></div>
+  <div class="barrow"><div class="rl">Phase 1 · 8 Jul<small>59 of 315 convos · 90 tags</small></div>
+    <div class="bar"><span class="p1" style="width:23.8%"></span></div><div class="barlabel"><b>18.7%</b></div></div>
+  <div class="barrow"><div class="rl">Phase 2 · 11 Jul<small>28 of 366 convos · 37 tags</small></div>
+    <div class="bar"><span class="g" style="width:9.8%"></span></div><div class="barlabel"><b>7.7%</b> <span class="pill good" style="margin-left:6px">▼ 11pp</span></div></div>
+
+  <div class="callout good">
+    <b>Blocking failures down from 7 to 2.</b> Every defect category improved between phases. Phase 2's remaining top issue is a new composer regression — the serve intro duplicated within a single message in 9 conversations. Sentiment across all 366 Phase-2 repliers: 138 positive · 210 neutral · 18 negative.
+  </div>
+
+  <details class="drill">
+    <summary><span class="caret">▸</span> Failure disposition by category <span class="cap">P1 vs P2 tags</span></summary>
+    <div class="drill-body">
+      <table>
+        <thead><tr><th>Defect category</th><th class="num">Phase 1</th><th class="num">Phase 2</th></tr></thead>
+        <tbody>
+          <tr><td>Communication defect <small style="color:var(--muted)">— duplicate send, format leak</small></td><td class="num">22</td><td class="num">16</td></tr>
+          <tr><td>Factual error <small style="color:var(--muted)">— wrong policy / inventory / fabricated</small></td><td class="num">26</td><td class="num">11</td></tr>
+          <tr><td>Context infidelity <small style="color:var(--muted)">— ignored / re-asked a known fact</small></td><td class="num">18</td><td class="num">5</td></tr>
+          <tr><td>Recommendation quality <small style="color:var(--muted)">— mismatched intent</small></td><td class="num">13</td><td class="num">4</td></tr>
+          <tr><td>Commitment error</td><td class="num">6</td><td class="num">—</td></tr>
+          <tr><td>Support failure</td><td class="num">4</td><td class="num">1</td></tr>
+          <tr><td>Instruction non-compliance</td><td class="num">1</td><td class="num">—</td></tr>
+        </tbody>
+      </table>
+      <div style="display:flex;gap:16px;flex-wrap:wrap;margin-top:14px">
+        <span><span class="pill bad">Phase 1</span> &nbsp;Blocking 7 · Degraded 67 · Cosmetic 16</span>
+        <span><span class="pill good">Phase 2</span> &nbsp;Blocking 2 · Degraded 23 · Cosmetic 12</span>
+      </div>
+    </div>
+  </details>
+  </div>
+</details>
+
+<footer>
+  Concierge QA · combined post-campaign report · generated 13 Jul 2026<br>
+  Phase 1 (8 Jul) &amp; Phase 2 (11 Jul) · template exp_4e_get_dates · read-only analysis, phones masked, no PII retained
+</footer>
+
+</div>
+</body>
+</html>
